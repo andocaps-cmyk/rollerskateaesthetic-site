@@ -1,3 +1,9 @@
+# Doublon (28/11/2026) : deux pages sur la même recherche, « how to fall on roller skates ».
+# On garde /skate/falling-is-a-descent/ : réécrite le 24/11 avec l'argument du propriétaire
+# d'abord (la chute est trop courte pour qu'on y décide), mieux placée dans Google (position ~8
+# contre ~18). Les épingles, publications et liens anciens atterrissent ici.
+/skate/how-to-fall-safely/ /skate/falling-is-a-descent/ 301
+
 # Deux pages traitaient le même sujet et se disputaient la même recherche.
 # On garde /skate/inline-skates-are-more-stable/ : elle est postérieure aux corrections
 # du propriétaire, elle porte le mecanisme exact qu'il a donne (coque rigide, cheville bloquee),

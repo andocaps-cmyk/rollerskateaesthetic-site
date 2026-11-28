@@ -31,9 +31,21 @@ def lire(motif, texte):
     return html.unescape(re.sub(r"<[^>]+>", "", m.group(1))).strip() if m else ""
 
 
+def redirigees():
+    # Une page redirigee en 301 dans _redirects n'est plus servie : on ne la liste pas
+    # (ajoute le 28/11/2026, doublon how-to-fall-safely -> falling-is-a-descent).
+    r = RACINE / "_redirects"
+    if not r.exists():
+        return set()
+    return set(re.findall(r"^/skate/([^/\s]+)/\s+\S+\s+30[18]", r.read_text(encoding="utf-8"), re.M))
+
+
 def pages():
     out = []
+    sautees = redirigees()
     for f in sorted((RACINE / "skate").glob("*/index.html")):
+        if f.parent.name in sautees:
+            continue
         s = f.read_text(encoding="utf-8", errors="replace")
         tete = s.split("</head>", 1)[0]
         if re.search(r'<meta name="robots" content="[^"]*noindex', tete, re.I):
