@@ -42,7 +42,7 @@ on:
     workflows:
       - "Fournee quotidienne"
       - "Publication Bluesky"
-      - "Liens Amazon sur les pages de materiel"
+      - "Liens Amazon sur les pages de materiel v2"
       - "Pied de page des pages skate"
       - "Publication Instagram"
     types: [completed]
