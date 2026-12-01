@@ -140,7 +140,7 @@ jobs:
           git config user.email "actions@users.noreply.github.com"
           git add -A ig
           git add $(ls _releves/publies_instagram.tsv _releves/echecs_instagram.tsv _releves/jeton_instagram_expire.txt \
-                       _releves/alerte_instagram.txt _releves/suspension_instagram.json _releves/releve_instagram.csv _releves/releve_instagram_publications.csv 2>/dev/null)
+                       _releves/alerte_instagram.txt _releves/suspension_instagram.json _releves/essai_instagram.txt _releves/releve_instagram.csv _releves/releve_instagram_publications.csv 2>/dev/null)
           if git diff --cached --quiet; then echo "Registre et stock inchanges."; exit 0; fi
           git commit -m "Registre Instagram du $(date -u +%F)"
           git pull --rebase origin main && git push || { git pull --rebase origin main && git push; }

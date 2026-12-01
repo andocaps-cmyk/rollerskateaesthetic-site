@@ -63,6 +63,13 @@ DIESES_CAT = {"guide-achat": "#rollerskategear", "materiel": "#skategear", "figu
 PALIER_JOURS, PLAFOND_DEBUT, PLAFOND_ENSUITE, PLAFOND_ALERTE = 14, 2, 3, 1
 ECART_MIN = 3 * 3600
 PLAFOND = 1
+# 01/12/2026 (releve des restes techniques, diagnostic _CHEF/DIAGNOSTIC_INSTAGRAM_ROLLER_2207051_2026-11-20.md, point 4) :
+# rythme ramene a 2-5 par SEMAINE (socle du projet) : au plus 4 publications sur 7 jours glissants.
+PLAFOND_SEMAINE = 4
+# Points 2 et 3 du meme diagnostic : l'essai apres suspension part en UN SEUL conteneur (une image, pas de carrousel),
+# consigne quota_usage, x-app-usage et la reponse brute ; s'il echoue, AUCUNE autre date : chaine fermee.
+JOURNAL_ESSAI = "_releves/essai_instagram.txt"
+DERNIERS_ENTETES = {}
 MAX_CHARS = 2200
 STOCK_PAR_CATEGORIE = 2
 GARDER_JOURS = 3
@@ -165,6 +172,9 @@ def garde(reg, quand, alerte):
     faites = sum(1 for r in reg if r["date"] == jour)
     if faites >= plafond:
         return "plafond du jour atteint (%d/%d%s)" % (faites, plafond, ", signal d'alerte : %s" % alerte if alerte else "")
+    semaine = sum(1 for r in reg if r["heure"] and (quand - r["heure"]).total_seconds() < 7 * 86400)
+    if semaine >= PLAFOND_SEMAINE:
+        return "plafond de la semaine atteint (%d/%d sur 7 jours glissants)" % (semaine, PLAFOND_SEMAINE)
     heures = [r["heure"] for r in reg if r["heure"]]
     if heures and (quand - max(heures)).total_seconds() < ECART_MIN:
         return "derniere publication il y a %d min (moins de 3 h)" % ((quand - max(heures)).total_seconds() // 60)
@@ -303,8 +313,12 @@ def appel(methode, chemin, params):
         url, donnees = url + "?" + donnees.decode(), None
     try:
         with urllib.request.urlopen(urllib.request.Request(url, data=donnees, method=methode), timeout=60) as r:
+            DERNIERS_ENTETES.clear()
+            DERNIERS_ENTETES.update({k.lower(): v for k, v in r.headers.items() if "usage" in k.lower()})
             return json.loads(r.read())
     except urllib.error.HTTPError as e:
+        DERNIERS_ENTETES.clear()
+        DERNIERS_ENTETES.update({k.lower(): v for k, v in (e.headers or {}).items() if "usage" in k.lower()})
         raise RuntimeError("HTTP %s sur %s : %s" % (e.code, chemin.split("?")[0], e.read()[:400].decode("utf-8", "replace")))
     except Exception as e:
         raise RuntimeError("reseau sur %s : %s" % (chemin, e))
@@ -329,6 +343,25 @@ def attendre_conteneur(cid, jeton, essais=12):
             raise RuntimeError("conteneur %s en %s" % (cid, s))
         time.sleep(5)
     raise RuntimeError("conteneur %s pas pret apres %d s" % (cid, essais * 5))
+
+
+def noter_essai(texte):
+    t = maintenant().strftime("%Y-%m-%d %H:%M:%S")
+    with open(JOURNAL_ESSAI, "a", encoding="utf-8") as f:
+        f.write("%s UTC  %s" % (t, pt.propre(str(texte))[:1500]) + chr(10))
+    print("ESSAI : %s" % texte)
+
+
+def fermer_apres_essai(motif):
+    """Point 3 du diagnostic du 20/11 : l'essai a echoue, aucune nouvelle date automatique."""
+    e = su.lire(SUSP)
+    e.update(actif=True, prochain_essai=None, delai_h=None, ferme=True,
+             regle="FERME apres l'echec de l'essai unique : aucun appel ; Instagram du site classe « non » en "
+                   "attendant la lecture de l'Etat du compte dans l'application ; levee : python suspension.py lever <fichier>")
+    e.setdefault("historique", []).append({"le": maintenant().strftime("%Y-%m-%dT%H:%M:%SZ"),
+                                           "quoi": "ferme apres essai", "motif": str(motif)[:300]})
+    su._ecrire(SUSP, e)
+    noter_essai("ECHEC, chaine FERMEE sans nouvelle date : %s" % motif)
 
 
 def rafraichir(fichier):
@@ -418,26 +451,42 @@ def main():
     uid = os.environ.get("INSTAGRAM_USER_ID", "").strip() or appel("GET", "/me", {"fields": "user_id", "access_token": jeton})["user_id"]
     import visuels_reseaux as vr
     echecs = 0
+    if essai:
+        try:
+            q = appel("GET", "/%s/content_publishing_limit" % uid, {"fields": "quota_usage,config", "access_token": jeton})
+            noter_essai("avant essai : content_publishing_limit=%s ; entetes=%s" % (json.dumps(q), json.dumps(DERNIERS_ENTETES)))
+        except RuntimeError as e:
+            noter_essai("avant essai : content_publishing_limit illisible : %s ; entetes=%s" % (e, json.dumps(DERNIERS_ENTETES)))
     for p in a_faire:
-        urls = [SITE + "/" + c for c in vr.images_instagram(p)][:10]
+        urls = [SITE + "/" + c for c in vr.images_instagram(p)][:1 if essai else 10]
         absentes = [u for u in urls if not servie(u)]
         if absentes:
             print("SKIP %s : image(s) pas encore en ligne : %s" % (p["cle"], " ".join(absentes)))
             continue
         try:
-            enfants = []
-            for u in urls:
-                enfants.append(appel("POST", "/%s/media" % uid, {"image_url": u, "is_carousel_item": "true",
-                                                                 "access_token": jeton})["id"])
-            for e in enfants:
-                attendre_conteneur(e, jeton)
-            cid = appel("POST", "/%s/media" % uid, params_carrousel(p["texte"], enfants, jeton))["id"]
+            if essai:
+                # un seul conteneur : image simple avec legende (pas d'enfants de carrousel)
+                cid = appel("POST", "/%s/media" % uid, {"image_url": urls[0], "caption": p["texte"],
+                                                         "is_ai_generated": "true", "access_token": jeton})["id"]
+                noter_essai("conteneur %s cree pour %s ; entetes=%s" % (cid, p["cle"], json.dumps(DERNIERS_ENTETES)))
+            else:
+                enfants = []
+                for u in urls:
+                    enfants.append(appel("POST", "/%s/media" % uid, {"image_url": u, "is_carousel_item": "true",
+                                                                     "access_token": jeton})["id"])
+                for e in enfants:
+                    attendre_conteneur(e, jeton)
+                cid = appel("POST", "/%s/media" % uid, params_carrousel(p["texte"], enfants, jeton))["id"]
             attendre_conteneur(cid, jeton)
             media = appel("POST", "/%s/media_publish" % uid, {"creation_id": cid, "access_token": jeton})["id"]
         except (RuntimeError, KeyError) as e:
             echecs += 1
             print("ECHEC %s : %s" % (p["cle"], e), file=sys.stderr)
             note_echec(p["cle"], str(e))
+            if essai:
+                noter_essai("reponse brute du refus : %s ; entetes=%s" % (e, json.dumps(DERNIERS_ENTETES)))
+                fermer_apres_essai("%s : %s" % (p["cle"], pt.propre(str(e))[:250]))
+                break
             if str(e).startswith("HTTP 4") or ALERTE_MOTS.search(str(e)):
                 lever_alerte("refus de l'API a la publication de %s : %s" % (p["cle"], pt.propre(str(e))[:250]))
             motif_b = su.blocage(str(e))
@@ -448,6 +497,7 @@ def main():
                 break
             continue
         if essai:
+            noter_essai("REUSSI : %s publie (%s) ; entetes=%s" % (p["cle"], media, json.dumps(DERNIERS_ENTETES)))
             su.lever(SUSP, "essai reussi : %s publie (%s)" % (p["cle"], media))
             essai = False
         t = maintenant()
