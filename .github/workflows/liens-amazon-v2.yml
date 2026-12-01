@@ -433,7 +433,7 @@ jobs:
             exit 1
           fi
           if [ "$(grep -l 'aws/cart/add.html' skate/*/index.html | wc -l)" -ne 52 ]; then
-            echo "LE COMPTE DE PAGES EQUIPEES N EST PAS CINQUANTE-DEUX (mesure le 24/11/2026 par ce workflow dans le depot neuf : 52 ; 37 viennent du dictionnaire ci-dessus, 15 ont ete equipees ailleurs ; quad-toe-stop-quarter-turn est sorti le 22/10/2026, ce n est plus une page equipee) : on n envoie rien."
+            echo "LE COMPTE DE PAGES EQUIPEES N EST PAS CINQUANTE-DEUX (mesure le 24/11/2026 par ce workflow dans le depot neuf : 52 ; 38 viennent du dictionnaire ci-dessus, 14 ont ete equipees ailleurs ; quad-toe-stop-quarter-turn est sorti le 22/10/2026, ce n est plus une page equipee) : on n envoie rien."
             exit 1
           fi
           echo "TOUTE PAGE PORTANT UN LIEN DOIT PORTER LA MENTION AMAZON :"
