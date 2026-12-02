@@ -1,0 +1,3 @@
+2026-12-02 06:27:11 UTC  avant essai : content_publishing_limit={"data": [{"quota_usage": 0, "config": {"quota_total": 50, "quota_duration": 86400}}]} ; entetes={"x-app-usage": "{\"call_volume\":0,\"cpu_time\":0}"}
+2026-12-02 06:27:17 UTC  conteneur 17999503406900528 cree pour skate/dropping-off-a-curb ; entetes={"x-app-usage": "{\"call_volume\":0,\"cpu_time\":0}"}
+2026-12-02 06:27:20 UTC  REUSSI : skate/dropping-off-a-curb publie (18133985416829265) ; entetes={"x-app-usage": "{\"call_volume\":0,\"cpu_time\":0}"}
