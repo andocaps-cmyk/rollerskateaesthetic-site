@@ -1,5 +1,6 @@
 User-agent: *
 Allow: /
 Disallow: /oauth/
+Disallow: /cdn-cgi/
 
 Sitemap: https://rollerskateaesthetic.com/sitemap.xml
