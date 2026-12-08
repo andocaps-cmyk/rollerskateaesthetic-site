@@ -7,3 +7,4 @@
 2026-12-02 08:10:59	refus de l'API a la publication de skate/where-to-learn : HTTP 400 sur /29681910058073681/threads_publish : {"error":{"message":"Fatal","code":-1,"type":"OAuthException","error_subcode":4279047,"is_transient":false,"error_user_msg":"The post you're trying to publish has an invalid link attachment.","error_u
 2026-12-03 12:50:07	vues a zero sur les 2 publications du 2026-11-29 au 2026-12-02 (releve du 2026-12-02), alors que 20 plus anciennes en ont eu
 2026-12-04 07:11:36	vues a zero sur les 1 publications du 2026-11-30 au 2026-12-03 (releve du 2026-12-03), alors que 21 plus anciennes en ont eu
+2026-12-08 22:00:24	vues a zero sur les 3 publications du 2026-12-05 au 2026-12-08 (releve du 2026-12-08), alors que 24 plus anciennes en ont eu
