@@ -1,3 +1,2 @@
-# cle	uri	url_web	thumb (derniere execution, 2026-11-27 00:47 UTC ; echecs: 0)
-pin-190	at://did:plc:saip4ne77tqq2jyr2pehvvjt/app.bsky.feed.post/3n3axncgjgs2x	https://bsky.app/profile/rolleraesthetic.bsky.social/post/3n3axncgjgs2x	thumb=ok
-pin-187	at://did:plc:saip4ne77tqq2jyr2pehvvjt/app.bsky.feed.post/3n3axnfau652o	https://bsky.app/profile/rolleraesthetic.bsky.social/post/3n3axnfau652o	thumb=ok
+# cle	uri	url_web	thumb (derniere execution, 2026-12-09 02:05 UTC ; echecs: 0)
+page:skate/linked-parallel-turns-slow-you-down	at://did:plc:saip4ne77tqq2jyr2pehvvjt/app.bsky.feed.post/3n47bmupaq52w	https://bsky.app/profile/rolleraesthetic.bsky.social/post/3n47bmupaq52w	thumb=ok
