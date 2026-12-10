@@ -1,2 +1,2 @@
-# jeton Instagram renouvele le 2026-12-05 08:47 UTC ; expire le 2027-02-03 (expires_in=5184000 s) — par le PC
-2027-02-03
+# jeton Instagram renouvele le 2026-12-10 08:47 UTC ; expire le 2027-02-08 (expires_in=5184000 s) — par le PC
+2027-02-08
