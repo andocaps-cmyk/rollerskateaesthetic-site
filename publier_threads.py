@@ -77,6 +77,16 @@ MAX_CHARS = 500
 IDEE_MAX = 300
 PLAFOND = 2
 SEUIL_PROCHE = 0.5
+# 14/12/2026 (directive du 14/12, partie A ; dossier du coordinateur du 13/12) : Threads refuse parfois la publication
+# avec HTTP 400 /threads_publish, error_subcode 4279047 « invalid link attachment », is_transient=false (15/11, 02/12,
+# 11/12, 12/12) ; la meme page passe le lendemain. Un refus 4279047 : UN nouvel essai (conteneur neuf) apres
+# DELAI_REESSAI_S secondes, jamais plus ; si le second echoue, le chemin d'echec d'avant s'applique tel quel.
+CODE_LIEN_INVALIDE = "4279047"
+DELAI_REESSAI_S = 180
+# Cause la plus probable (deduite, NON MESUREE) : la documentation Meta (developers.facebook.com/docs/threads/posts, lue le
+# 14/12/2026) dit « It is recommended to wait on average 30 seconds before publishing a Threads media container » ; le
+# script n'attendait que 5 s. La reprise ci-dessus n'est plus qu'un filet.
+DELAI_AVANT_PUBLICATION_S = 30
 from controle_fins_flux import INTERDIT   # une seule regle « nothing to buy » pour tout le depot
 import rotation_publications as rot
 import suspension as su
@@ -474,6 +484,30 @@ def rafraichir(fichier):
     print("Jeton renouvele, expire le %s (%s)" % (fin, "meme chaine" if neuf == jeton else "chaine nouvelle"))
 
 
+def publier_page(uid, p, jeton):
+    """Un essai complet : conteneur, attente, publication. Rend l'identifiant du media."""
+    conteneur = appel("POST", "/%s/threads" % uid, {"media_type": "TEXT", "text": p["texte"],
+                                                   "link_attachment": avec_src(p["url"], "threads"), "access_token": jeton})["id"]
+    time.sleep(DELAI_AVANT_PUBLICATION_S)
+    return appel("POST", "/%s/threads_publish" % uid, {"creation_id": conteneur, "access_token": jeton})["id"]
+
+
+def publier_avec_reprise(uid, p, jeton):
+    """publier_page, avec UN nouvel essai (conteneur neuf, DELAI_REESSAI_S plus tard) si Threads refuse le lien (4279047).
+    Tout autre refus remonte tout de suite, sans second essai ; un second refus remonte tel quel (meme chemin d'echec)."""
+    try:
+        return publier_page(uid, p, jeton)
+    except RuntimeError as e:
+        if CODE_LIEN_INVALIDE not in str(e):
+            raise
+        print("::warning::Refus %s (lien invalide) pour %s : un seul nouvel essai dans %d s. Premier refus : %s"
+              % (CODE_LIEN_INVALIDE, p["cle"], DELAI_REESSAI_S, propre(str(e))[:250]))
+        time.sleep(DELAI_REESSAI_S)
+        media = publier_page(uid, p, jeton)
+        print("Nouvel essai reussi apres refus %s : %s" % (CODE_LIEN_INVALIDE, p["cle"]))
+        return media
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--dry-run", action="store_true")
@@ -537,10 +571,7 @@ def main():
     echecs = 0
     for p in a_faire:
         try:
-            conteneur = appel("POST", "/%s/threads" % uid, {"media_type": "TEXT", "text": p["texte"],
-                                                           "link_attachment": avec_src(p["url"], "threads"), "access_token": jeton})["id"]
-            time.sleep(5)
-            media = appel("POST", "/%s/threads_publish" % uid, {"creation_id": conteneur, "access_token": jeton})["id"]
+            media = publier_avec_reprise(uid, p, jeton)
         except (RuntimeError, KeyError) as e:
             echecs += 1
             print("ECHEC %s : %s" % (p["cle"], e), file=sys.stderr)
