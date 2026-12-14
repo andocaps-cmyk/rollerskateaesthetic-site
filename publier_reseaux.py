@@ -314,6 +314,14 @@ def main():
                                  commerciale=lambda p: p["categorie"] == rot.COMMERCIALE or p["amazon"])
         print("Epingles epuisees : pages du site sans epingle disponibles: %d ; retenues apres rotation des categories: %d (%s)"
               % (len(pg), len(todo), ", ".join(p["categorie"] for p in todo)))
+    # 07/12/2026 : blocage constate (7 epingles restantes, toutes « materiel », comme la derniere publication :
+    # silence depuis le 27/11 avec des passages verts). Apres 3 jours sans publication, la regle « pas la meme
+    # categorie que la precedente » tombe pour UNE epingle, la plus ancienne ; la serie reste a 1 tous les 3 jours.
+    if not todo and back_all and hist:
+        jours = (datetime.now(timezone.utc).date() - datetime.strptime(hist[-1][0], "%Y-%m-%d").date()).days
+        if jours >= 3 and a.max_posts > 0:
+            todo = back_all[:1]
+            print("Deblocage apres %d jours sans publication : %s (%s)" % (jours, todo[0]["key"], todo[0]["categorie"]))
     if not todo:
         print("Rien a publier.")
         return
