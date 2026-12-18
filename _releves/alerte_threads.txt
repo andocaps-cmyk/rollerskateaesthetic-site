@@ -16,3 +16,4 @@
 2026-12-14 21:58:33	vues a zero sur les 2 publications du 2026-12-11 au 2026-12-14 (releve du 2026-12-14), alors que 26 plus anciennes en ont eu
 2026-12-16 04:49:37	vues a zero sur les 2 publications du 2026-12-12 au 2026-12-15 (releve du 2026-12-15), alors que 27 plus anciennes en ont eu
 2026-12-16 20:00:30	vues a zero sur les 3 publications du 2026-12-13 au 2026-12-16 (releve du 2026-12-16), alors que 27 plus anciennes en ont eu
+2026-12-18 16:26:51	vues a zero sur les 3 publications du 2026-12-14 au 2026-12-17 (releve du 2026-12-17), alors que 29 plus anciennes en ont eu
