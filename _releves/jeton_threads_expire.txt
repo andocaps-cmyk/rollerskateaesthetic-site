@@ -1,2 +1,2 @@
-# jeton Threads renouvele le 2026-12-14 08:47 UTC ; expire le 2027-02-12 (expires_in=5184000 s) — par le PC
-2027-02-12
+# jeton Threads renouvele le 2026-12-19 08:47 UTC ; expire le 2027-02-17 (expires_in=5184000 s) — par le PC
+2027-02-17
