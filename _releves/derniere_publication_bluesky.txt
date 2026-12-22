@@ -1,4 +1,3 @@
-# cle	uri	url_web	thumb (derniere execution, 2026-12-21 23:13 UTC ; echecs: 0)
-pin-200	at://did:plc:saip4ne77tqq2jyr2pehvvjt/app.bsky.feed.post/3n57o3evuoe2b	https://bsky.app/profile/rolleraesthetic.bsky.social/post/3n57o3evuoe2b	thumb=ok
-pin-198	at://did:plc:saip4ne77tqq2jyr2pehvvjt/app.bsky.feed.post/3n57o3hqwjy24	https://bsky.app/profile/rolleraesthetic.bsky.social/post/3n57o3hqwjy24	thumb=ok
-pin-194	at://did:plc:saip4ne77tqq2jyr2pehvvjt/app.bsky.feed.post/3n57o3l55sv2w	https://bsky.app/profile/rolleraesthetic.bsky.social/post/3n57o3l55sv2w	thumb=ok
+# cle	uri	url_web	thumb (derniere execution, 2026-12-22 21:39 UTC ; echecs: 0)
+pin-201	at://did:plc:saip4ne77tqq2jyr2pehvvjt/app.bsky.feed.post/3n5bzbwfiau22	https://bsky.app/profile/rolleraesthetic.bsky.social/post/3n5bzbwfiau22	thumb=ok
+pin-195	at://did:plc:saip4ne77tqq2jyr2pehvvjt/app.bsky.feed.post/3n5bzbzshkh2y	https://bsky.app/profile/rolleraesthetic.bsky.social/post/3n5bzbzshkh2y	thumb=ok
