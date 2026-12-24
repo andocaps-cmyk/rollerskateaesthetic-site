@@ -1,3 +1,2 @@
-# cle	uri	url_web	thumb (derniere execution, 2026-12-23 21:30 UTC ; echecs: 0)
-pin-202	at://did:plc:saip4ne77tqq2jyr2pehvvjt/app.bsky.feed.post/3n5ejarcyx323	https://bsky.app/profile/rolleraesthetic.bsky.social/post/3n5ejarcyx323	thumb=ok
-pin-199	at://did:plc:saip4ne77tqq2jyr2pehvvjt/app.bsky.feed.post/3n5ejaua3g72y	https://bsky.app/profile/rolleraesthetic.bsky.social/post/3n5ejaua3g72y	thumb=ok
+# cle	uri	url_web	thumb (derniere execution, 2026-12-24 21:27 UTC ; echecs: 0)
+pin-203	at://did:plc:saip4ne77tqq2jyr2pehvvjt/app.bsky.feed.post/3n5gzklfnit2h	https://bsky.app/profile/rolleraesthetic.bsky.social/post/3n5gzklfnit2h	thumb=ok
