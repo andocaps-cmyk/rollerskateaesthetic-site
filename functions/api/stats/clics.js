@@ -58,15 +58,25 @@ function reponseVa(request, kv, site, attendre) {
   if (kv && !ROBOTS_VA.test(request.headers.get("user-agent") || "")) attendre(noterClicVa(kv, site, c).catch(() => {}));
   return new Response(null, { status: 302, headers: { "Location": c.dest, "Cache-Control": "no-store", "X-Robots-Tag": "noindex, nofollow" } });
 }
-async function statsClicsVa(request, kv, site) {
+async function statsClicsVa(request, kv, site, env) {
   const url = new URL(request.url);
   const jour = url.searchParams.get("jour") || jourParisVa();
   const h = { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" };
   if (!/^\d{4}-\d{2}-\d{2}$/.test(jour)) return new Response(JSON.stringify({ error: { code: "jour", message: "forme AAAA-MM-JJ" } }), { status: 400, headers: h });
   if (!kv) return new Response(JSON.stringify({ error: { code: "config", message: "KV non relié" } }), { status: 500, headers: h });
   const v = await kv.get("clics_" + site + "_" + jour);
-  return new Response(JSON.stringify({ site, jour, compte_depuis: "2026-11-10", ...(v ? JSON.parse(v) : { total: 0, reseaux: {}, pages: {}, produits: {}, clics: [] }) }), { headers: h });
+  const donnees = v ? JSON.parse(v) : { total: 0, reseaux: {}, pages: {}, produits: {}, clics: [] };
+  // Fermeture du 25/12/2026 : la liste détaillée `clics` ne sort qu'avec « Authorization: Bearer <STATS_CLE> » (variable Cloudflare) ;
+  // sans variable posée, elle ne sort jamais. Les compteurs agrégés restent publics.
+  const cle = (env && env.STATS_CLE) || "";
+  const auth = request.headers.get("authorization") || "";
+  if (!(cle && auth === "Bearer " + cle)) {
+    const n = Array.isArray(donnees.clics) ? donnees.clics.length : 0;
+    delete donnees.clics;
+    donnees.detail = "réservé (" + n + " lignes) : en-tête Authorization exigé";
+  }
+  return new Response(JSON.stringify({ site, jour, compte_depuis: "2026-11-10", ...donnees }), { headers: h });
 }
 
 const SITE_VA = "rollerskateaesthetic.com";
-export function onRequestGet(ctx) { return statsClicsVa(ctx.request, ctx.env.CLICS, SITE_VA); }
+export function onRequestGet(ctx) { return statsClicsVa(ctx.request, ctx.env.CLICS, SITE_VA, ctx.env); }
